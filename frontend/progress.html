@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StudyBuddy AI 진도 현황">
+    <title>진도 현황 - StudyBuddy AI</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: var(--text-inverse);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: var(--font-3xl);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: var(--font-sm);
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        .subject-progress-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+        }
+
+        .subject-name {
+            flex: 0 0 100px;
+            font-weight: 700;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 30px;
+            background: var(--gray-300);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin: 0 1rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .progress-hours {
+            flex: 0 0 150px;
+            text-align: right;
+            color: var(--text-secondary);
+            font-size: var(--font-sm);
+        }
+
+        .milestone-list {
+            list-style: none;
+        }
+
+        .milestone-item {
+            padding: 1rem;
+            border-left: 4px solid var(--primary-color);
+            background: var(--gray-50);
+            margin-bottom: 0.5rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .milestone-week {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="dashboard.html">📚 StudyBuddy AI</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" data-icon="🏠">홈</a></li>
+                <li><a href="study-record.html" data-icon="✏️">기록</a></li>
+                <li><a href="progress.html" class="active" data-icon="📊">진도</a></li>
+                <li><a href="ai-coach.html" data-icon="🤖">AI</a></li>
+                <li><a href="community.html" data-icon="👥">커뮤니티</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+        <!-- 헤더 -->
+        <div class="page-header">
+            <h1>진도 현황 📊</h1>
+            <p>학습 진행 상황을 확인하세요</p>
+
+            <!-- 통계 -->
+            <div class="progress-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="completion-rate">0%</div>
+                    <div class="stat-label">주간 진도율</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-studied">0h</div>
+                    <div class="stat-label">총 학습 시간</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-planned">0h</div>
+                    <div class="stat-label">목표 학습 시간</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="days-elapsed">0</div>
+                    <div class="stat-label">경과 일수</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 학습 계획이 없는 경우 -->
+        <div id="no-plan" class="card hidden">
+            <div style="text-align: center; padding: 3rem;">
+                <h2>아직 학습 계획이 없습니다</h2>
+                <p class="text-secondary" style="margin-bottom: 2rem;">
+                    AI가 맞춤형 학습 계획을 생성해드립니다
+                </p>
+                <a href="onboarding.html" class="btn btn-primary btn-large">
+                    학습 계획 생성하기
+                </a>
+            </div>
+        </div>
+
+        <!-- 진도 현황 컨텐츠 -->
+        <div id="progress-content" class="hidden">
+            <!-- 그리드 레이아웃 -->
+            <div class="dashboard-grid">
+                <!-- 주간 진도 차트 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">주간 학습 현황</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="weekly-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 과목별 학습 시간 차트 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">과목별 학습 시간</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="subject-pie-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 과목별 진도율 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">과목별 진도율</h2>
+                </div>
+                <div class="card-body">
+                    <div id="subject-progress">
+                        <!-- JavaScript로 동적 생성 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 주간 마일스톤 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">주간 학습 목표</h2>
+                </div>
+                <div class="card-body">
+                    <ul class="milestone-list" id="milestones">
+                        <!-- JavaScript로 동적 생성 -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 돌아가기 버튼 -->
+        <div style="margin-top: 2rem; text-align: center;">
+            <a href="dashboard.html" class="btn btn-secondary">
+                대시보드로 돌아가기
+            </a>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading loading-large"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/pages/progress.js"></script>
+</body>
+</html>

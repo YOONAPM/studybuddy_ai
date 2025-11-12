@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StudyBuddy AI 집중 모드">
+    <title>집중 모드 - StudyBuddy AI</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: var(--text-inverse);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+        }
+
+        .timer-container {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .timer-display {
+            font-size: 6rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            margin: 2rem 0;
+            color: var(--primary-color);
+        }
+
+        .timer-label {
+            font-size: var(--font-xl);
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .timer-btn {
+            min-width: 120px;
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 1rem 1.5rem;
+            background: var(--gray-100);
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .preset-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .preset-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .session-setup {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: var(--gray-50);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: var(--font-3xl);
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: var(--font-sm);
+            color: var(--text-secondary);
+        }
+
+        .session-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 0.5rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .session-completed {
+            border-left-color: var(--success-color);
+        }
+
+        .session-cancelled {
+            border-left-color: var(--gray-400);
+            opacity: 0.6;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+
+        @media (max-width: 768px) {
+            .timer-display {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="dashboard.html">📚 StudyBuddy AI</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" data-icon="🏠">홈</a></li>
+                <li><a href="study-record.html" data-icon="✏️">기록</a></li>
+                <li><a href="focus.html" class="active" data-icon="⏰">집중</a></li>
+                <li><a href="ai-coach.html" data-icon="🤖">AI</a></li>
+                <li><a href="community.html" data-icon="👥">커뮤니티</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+        <!-- 헤더 -->
+        <div class="page-header">
+            <h1>집중 모드 ⏰</h1>
+            <p>뽀모도로 기법으로 효율적인 학습을 시작하세요</p>
+        </div>
+
+        <!-- 통계 -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value" id="today-sessions">0</div>
+                <div class="stat-label">오늘 세션</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="today-minutes">0m</div>
+                <div class="stat-label">오늘 집중 시간</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="completion-rate">0%</div>
+                <div class="stat-label">완료율</div>
+            </div>
+        </div>
+
+        <!-- 타이머 영역 -->
+        <div class="card">
+            <div class="card-body">
+                <!-- 세션 설정 (타이머 시작 전) -->
+                <div id="session-setup" class="session-setup">
+                    <div class="form-group">
+                        <label class="form-label" for="focus-subject">과목 *</label>
+                        <select id="focus-subject" class="form-select" required>
+                            <option value="">선택하세요</option>
+                        </select>
+                    </div>
+
+                    <div class="preset-buttons">
+                        <button class="preset-btn active" data-minutes="25" data-type="focus">
+                            집중 25분
+                        </button>
+                        <button class="preset-btn" data-minutes="5" data-type="break">
+                            휴식 5분
+                        </button>
+                        <button class="preset-btn" data-minutes="15" data-type="break">
+                            휴식 15분
+                        </button>
+                        <button class="preset-btn" data-minutes="50" data-type="focus">
+                            집중 50분
+                        </button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="custom-duration">또는 직접 설정 (분)</label>
+                        <input
+                            type="number"
+                            id="custom-duration"
+                            class="form-input"
+                            placeholder="예: 30"
+                            min="1"
+                            max="120"
+                        >
+                    </div>
+
+                    <button id="start-btn" class="btn btn-primary btn-large" style="width: 100%;">
+                        시작하기
+                    </button>
+                </div>
+
+                <!-- 타이머 (진행 중) -->
+                <div id="timer-active" class="timer-container hidden">
+                    <div class="timer-label" id="session-type-label">집중 중</div>
+                    <div class="timer-label" id="session-subject-label">수학</div>
+                    <div class="timer-display" id="timer-display">25:00</div>
+
+                    <div class="timer-controls">
+                        <button id="pause-btn" class="btn btn-secondary timer-btn">
+                            일시정지
+                        </button>
+                        <button id="stop-btn" class="btn btn-danger timer-btn">
+                            중단
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 최근 세션 -->
+        <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+                <h2 class="card-title">오늘의 세션</h2>
+            </div>
+            <div class="card-body">
+                <ul class="session-list" id="session-list">
+                    <!-- JavaScript로 동적 생성 -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 돌아가기 버튼 -->
+        <div style="margin-top: 2rem; text-align: center;">
+            <a href="dashboard.html" class="btn btn-secondary">
+                대시보드로 돌아가기
+            </a>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading loading-large"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/pages/focus.js"></script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>커뮤니티 - StudyBuddy AI</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/mobile.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- 네비게이션 -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <a href="dashboard.html">📚 StudyBuddy AI</a>
+        <span class="nav-tagline">AI와 함께하는 스마트 학습 관리</span>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="dashboard.html" data-icon="🏠">홈</a></li>
+        <li><a href="study-record.html" data-icon="✏️">기록</a></li>
+        <li><a href="ai-coach.html" data-icon="🤖">AI</a></li>
+        <li><a href="community.html" class="active" data-icon="👥">커뮤니티</a></li>
+        <li><a href="#" id="profileBtn" data-icon="👤">프로필</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 메인 컨텐츠 -->
+  <div class="container" style="margin-top: 100px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+      <div>
+        <h1>👥 커뮤니티</h1>
+        <p class="subtitle">같은 목표를 가진 동료들과 소통하세요</p>
+      </div>
+      <button class="btn btn-primary" id="newPostBtn">✍️ 글쓰기</button>
+    </div>
+
+    <!-- 카테고리 필터 -->
+    <div class="category-tabs" style="margin-bottom: 30px;">
+      <button class="category-tab active" data-category="">전체</button>
+      <button class="category-tab" data-category="study">📖 학습</button>
+      <button class="category-tab" data-category="motivation">💪 동기부여</button>
+      <button class="category-tab" data-category="group">👥 스터디 그룹</button>
+      <button class="category-tab" data-category="question">❓ 질문</button>
+      <button class="category-tab" data-category="general">💬 자유</button>
+    </div>
+
+    <!-- 게시글 목록 -->
+    <div id="postsList">
+      <div style="text-align: center; padding: 40px;">
+        <div class="loading" style="margin: 0 auto 15px;"></div>
+        <div style="color: #999;">게시글을 불러오는 중...</div>
+      </div>
+    </div>
+
+    <!-- 페이지네이션 -->
+    <div id="pagination" style="display: none; margin-top: 30px; text-align: center;">
+      <button class="btn btn-secondary" id="prevPageBtn">이전</button>
+      <span id="pageInfo" style="margin: 0 20px;">1 / 1</span>
+      <button class="btn btn-secondary" id="nextPageBtn">다음</button>
+    </div>
+  </div>
+
+  <!-- 글쓰기 모달 -->
+  <div id="postModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">새 글 작성</h2>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="postForm">
+          <input type="hidden" id="editPostId">
+
+          <div class="form-group">
+            <label for="postCategory">카테고리 *</label>
+            <select id="postCategory" required>
+              <option value="study">📖 학습</option>
+              <option value="motivation">💪 동기부여</option>
+              <option value="group">👥 스터디 그룹</option>
+              <option value="question">❓ 질문</option>
+              <option value="general">💬 자유</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="postTitle">제목 *</label>
+            <input type="text" id="postTitle" placeholder="제목을 입력하세요" maxlength="200" required>
+          </div>
+
+          <div class="form-group">
+            <label for="postContent">내용 *</label>
+            <textarea id="postContent" rows="10" placeholder="내용을 입력하세요" maxlength="5000" required></textarea>
+          </div>
+
+          <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" id="cancelPostBtn">취소</button>
+            <button type="submit" class="btn btn-primary">등록</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 게시글 상세 모달 -->
+  <div id="postDetailModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2>게시글</h2>
+        <span class="modal-close">&times;</span>
+      </div>
+      <div class="modal-body" id="postDetailContent">
+        <!-- 동적으로 로드 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 알림 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 스크립트 -->
+  <script type="module" src="js/pages/community.js?v=5"></script>
+
+  <style>
+    /* 카테고리 탭 */
+    .category-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .category-tab {
+      padding: 10px 20px;
+      background: #f0f0f0;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #666;
+      transition: all 0.3s;
+    }
+
+    .category-tab:hover {
+      background: #e0e0e0;
+    }
+
+    .category-tab.active {
+      background: #4CAF50;
+      color: white;
+    }
+
+    /* 게시글 카드 */
+    .post-card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .post-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+
+    .post-category-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-right: 10px;
+    }
+
+    .post-category-badge.study { background: #e3f2fd; color: #1976d2; }
+    .post-category-badge.motivation { background: #fce4ec; color: #c2185b; }
+    .post-category-badge.group { background: #f3e5f5; color: #7b1fa2; }
+    .post-category-badge.question { background: #fff3e0; color: #f57c00; }
+    .post-category-badge.general { background: #e0f2f1; color: #00796b; }
+
+    .post-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-content-preview {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 10px 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      color: #999;
+      margin-top: 15px;
+    }
+
+    .post-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .post-author {
+      font-weight: 500;
+      color: #666;
+    }
+
+    /* 모달 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 8px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+    }
+
+    .modal-close {
+      font-size: 28px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    /* 게시글 상세 */
+    .post-detail-header {
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e0e0e0;
+      margin-bottom: 20px;
+    }
+
+    .post-detail-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 15px 0;
+    }
+
+    .post-detail-info {
+      display: flex;
+      gap: 15px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .post-detail-content {
+      line-height: 1.8;
+      font-size: 16px;
+      color: #333;
+      margin: 30px 0;
+      white-space: pre-wrap;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .like-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 16px;
+      border: 1px solid #e0e0e0;
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .like-btn:hover {
+      background: #f0f0f0;
+    }
+
+    .like-btn.liked {
+      background: #fce4ec;
+      border-color: #f06292;
+      color: #c2185b;
+    }
+
+    /* 댓글 */
+    .comments-section {
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 2px solid #e0e0e0;
+    }
+
+    .comments-header {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .comment-item {
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .comment-content {
+      color: #666;
+      line-height: 1.6;
+      margin: 8px 0;
+    }
+
+    .comment-date {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .comment-form {
+      margin-top: 20px;
+    }
+
+    .comment-form textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      resize: vertical;
+      min-height: 80px;
+      font-family: inherit;
+    }
+
+    .loading-container {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+  </style>
+</body>
+</html>

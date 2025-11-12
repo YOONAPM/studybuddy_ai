@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StudyBuddy AI - AI 기반 맞춤형 독학 코칭 플랫폼. 재수생, N수생, 공시생을 위한 스마트한 학습 관리">
+    <meta name="keywords" content="재수, 공무원, 독학, AI 코칭, 학습 관리">
+    <title>StudyBuddy AI - AI 기반 맞춤형 독학 코칭 플랫폼</title>
+
+    <!-- PWA 설정 -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+</head>
+<body>
+    <!-- 랜딩 페이지 -->
+    <main class="landing">
+        <section class="hero">
+            <div class="container">
+                <h1 class="hero-title">
+                    StudyBuddy AI
+                    <span class="subtitle">대치동 독재학원의 전문 관리를 AI로</span>
+                </h1>
+                <p class="hero-description">
+                    재수생, N수생, 공시생을 위한 AI 기반 맞춤형 독학 코칭 플랫폼.<br>
+                    혼자서도 체계적으로 공부할 수 있도록 AI가 함께합니다.
+                </p>
+                <div class="hero-actions">
+                    <a href="signup.html" class="btn btn-primary btn-large">무료로 시작하기</a>
+                    <a href="login.html" class="btn btn-secondary btn-large">로그인</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h2 class="section-title">주요 기능</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📚</div>
+                        <h3>맞춤형 학습 계획</h3>
+                        <p>목표, 현재 실력, 학습 스타일을 분석하여 나만의 최적 커리큘럼을 생성합니다</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>실시간 진도 추적</h3>
+                        <p>과목별 학습 시간과 진도율을 한눈에 확인하고, AI가 자동으로 계획을 조정합니다</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <h3>AI 코칭 & 동기부여</h3>
+                        <p>슬럼프, 집중력 저하 시 AI가 맞춤형 조언과 동기부여 메시지를 제공합니다</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💪</div>
+                        <h3>생활 관리</h3>
+                        <p>수면, 식사, 운동 패턴을 분석하여 최적의 컨디션을 유지하도록 도와줍니다</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⏱️</div>
+                        <h3>집중도 모니터링</h3>
+                        <p>실제 학습 시간을 추적하고 집중도 리포트를 제공합니다</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👥</div>
+                        <h3>커뮤니티 & 랭킹</h3>
+                        <p>같은 목표를 가진 학습자들과 진도를 공유하고 동기부여를 받으세요</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="container">
+                <h2>지금 시작하세요</h2>
+                <p>대치동 독재학원 수준의 관리를 월 3만원에</p>
+                <a href="signup.html" class="btn btn-primary btn-large">무료 체험 시작</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 StudyBuddy AI. All rights reserved.</p>
+            <nav class="footer-nav">
+                <a href="#">이용약관</a>
+                <a href="#">개인정보처리방침</a>
+                <a href="#">고객지원</a>
+            </nav>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js" type="module"></script>
+
+    <!-- Service Worker 등록 -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('Service Worker registered:', reg))
+                    .catch(err => console.error('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StudyBuddy AI 학습 기록">
+    <title>학습 기록 - StudyBuddy AI</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: var(--text-inverse);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+        }
+
+        .today-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: var(--font-2xl);
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: var(--font-sm);
+            opacity: 0.9;
+        }
+
+        .record-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-left: 4px solid var(--primary-color);
+            background: var(--gray-50);
+            margin-bottom: 0.5rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .record-main {
+            flex: 1;
+        }
+
+        .record-subject {
+            font-weight: 700;
+            font-size: var(--font-lg);
+            margin-bottom: 0.25rem;
+        }
+
+        .record-time {
+            color: var(--text-secondary);
+            font-size: var(--font-sm);
+        }
+
+        .record-duration {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: var(--font-lg);
+            margin-right: 1rem;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .understanding-stars {
+            display: flex;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .star {
+            color: var(--gray-400);
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: color var(--transition-base);
+        }
+
+        .star.active {
+            color: #ffc107;
+        }
+
+        .star:hover {
+            color: #ffc107;
+        }
+
+        .time-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="dashboard.html">📚 StudyBuddy AI</a>
+                <span class="nav-tagline">AI와 함께하는 스마트 학습 관리</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" data-icon="🏠">홈</a></li>
+                <li><a href="study-record.html" class="active" data-icon="✏️">기록</a></li>
+                <li><a href="ai-coach.html" data-icon="🤖">AI</a></li>
+                <li><a href="community.html" data-icon="👥">커뮤니티</a></li>
+                <li><a href="#" id="profileBtn" data-icon="👤">프로필</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+        <!-- 헤더 -->
+        <div class="page-header">
+            <h1>학습 기록 ✏️</h1>
+            <p>오늘 공부한 내용을 기록해보세요</p>
+
+            <!-- 오늘의 통계 -->
+            <div class="today-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="today-total-hours">0h</div>
+                    <div class="stat-label">오늘 총 학습 시간</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="today-record-count">0</div>
+                    <div class="stat-label">오늘 기록 수</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: var(--spacing-lg);">
+            <!-- 학습 기록 작성 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">새 학습 기록</h2>
+                </div>
+                <div class="card-body">
+                    <form id="record-form">
+                        <div class="form-group">
+                            <label class="form-label" for="subject">과목 *</label>
+                            <select id="subject" name="subject" class="form-select" required>
+                                <option value="">선택하세요</option>
+                                <!-- JavaScript로 동적 로드 -->
+                            </select>
+                        </div>
+
+                        <div class="time-input-group">
+                            <div class="form-group">
+                                <label class="form-label" for="start-time">시작 시간 *</label>
+                                <input
+                                    type="datetime-local"
+                                    id="start-time"
+                                    name="startTime"
+                                    class="form-input"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="end-time">종료 시간 *</label>
+                                <input
+                                    type="datetime-local"
+                                    id="end-time"
+                                    name="endTime"
+                                    class="form-input"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="content">학습 내용</label>
+                            <textarea
+                                id="content"
+                                name="content"
+                                class="form-input"
+                                rows="3"
+                                placeholder="오늘 무엇을 공부했나요?"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">이해도</label>
+                            <div class="understanding-stars" id="understanding-stars">
+                                <span class="star" data-value="1">★</span>
+                                <span class="star" data-value="2">★</span>
+                                <span class="star" data-value="3">★</span>
+                                <span class="star" data-value="4">★</span>
+                                <span class="star" data-value="5">★</span>
+                            </div>
+                            <input type="hidden" id="understanding" name="understanding" value="3">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-large" style="width: 100%;">
+                            기록 저장
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 최근 학습 기록 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">최근 학습 기록</h2>
+                </div>
+                <div class="card-body">
+                    <div id="recent-records">
+                        <!-- JavaScript로 동적 생성 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 전체 학습 기록 -->
+        <div class="card" style="margin-top: 2rem;">
+            <div class="card-header">
+                <h2 class="card-title">전체 학습 기록</h2>
+                <div style="display: flex; gap: 1rem;">
+                    <select id="filter-subject" class="form-select" style="width: 200px;">
+                        <option value="">전체 과목</option>
+                    </select>
+                    <button id="load-more-btn" class="btn btn-secondary btn-small">더보기</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="all-records">
+                    <!-- JavaScript로 동적 생성 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 돌아가기 버튼 -->
+        <div style="margin-top: 2rem; text-align: center;">
+            <a href="dashboard.html" class="btn btn-secondary">
+                대시보드로 돌아가기
+            </a>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- 학습 기록 수정 모달 -->
+    <div class="modal" id="edit-record-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>학습 기록 수정</h2>
+                <button class="modal-close" id="close-edit-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-record-form">
+                    <input type="hidden" id="edit-record-id">
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-subject">과목 *</label>
+                        <input
+                            type="text"
+                            id="edit-subject"
+                            class="form-input"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-start-time">시작 시간 *</label>
+                        <input
+                            type="datetime-local"
+                            id="edit-start-time"
+                            class="form-input"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-end-time">종료 시간 *</label>
+                        <input
+                            type="datetime-local"
+                            id="edit-end-time"
+                            class="form-input"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-content">학습 내용</label>
+                        <textarea
+                            id="edit-content"
+                            class="form-input"
+                            rows="3"
+                            placeholder="오늘 무엇을 공부했나요?"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">이해도</label>
+                        <div class="understanding-stars" id="edit-understanding-stars">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" id="edit-understanding" value="3">
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">
+                            저장
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="flex: 1;">
+                            취소
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading loading-large"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/pages/study-record.js?v=4"></script>
+</body>
+</html>

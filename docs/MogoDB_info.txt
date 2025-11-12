@@ -1,0 +1,5 @@
+
+Username: anna_db_user
+PW: PBPwTUfz0Y6rFGcl
+
+mongodb+srv://anna_db_user:PBPwTUfz0Y6rFGcl@cluster0.0lqoe2m.mongodb.net/?appName=Cluster0

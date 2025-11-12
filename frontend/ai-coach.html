@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StudyBuddy AI 코칭">
+    <title>AI 코칭 - StudyBuddy AI</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: var(--text-inverse);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+        }
+
+        .coach-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: 2rem;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            max-width: 80%;
+        }
+
+        .message.user {
+            background: var(--primary-color);
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.ai {
+            background: white;
+            border: 1px solid var(--gray-300);
+        }
+
+        .message-content {
+            margin-bottom: 0.5rem;
+        }
+
+        .action-items {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 0.5rem;
+        }
+
+        .action-items li {
+            padding: 0.25rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .action-items li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .motivation-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .motivation-text {
+            font-size: var(--font-xl);
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .strategy-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .strategy-item {
+            padding: 1rem;
+            background: var(--gray-50);
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 0.5rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .analysis-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .analysis-section h4 {
+            margin-bottom: 0.75rem;
+            color: var(--primary-color);
+        }
+
+        .analysis-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .analysis-list li {
+            padding: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .analysis-list li:before {
+            content: '•';
+            position: absolute;
+            left: 0.5rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .tip-card {
+            background: var(--gray-50);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .tip-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="dashboard.html">📚 StudyBuddy AI</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" data-icon="🏠">홈</a></li>
+                <li><a href="study-record.html" data-icon="✏️">기록</a></li>
+                <li><a href="ai-coach.html" class="active" data-icon="🤖">AI</a></li>
+                <li><a href="community.html" data-icon="👥">커뮤니티</a></li>
+                <li><a href="life-record.html" data-icon="💪">생활</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+        <!-- 헤더 -->
+        <div class="page-header">
+            <h1>AI 코칭 🤖</h1>
+            <p>당신의 학습을 도와줄 AI 코치입니다</p>
+        </div>
+
+        <!-- 코칭 그리드 -->
+        <div class="coach-grid">
+            <!-- AI 질문하기 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">AI에게 질문하기</h2>
+                </div>
+                <div class="card-body">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="message ai">
+                                <div class="message-content">
+                                    안녕하세요! 학습에 관해 무엇이든 물어보세요. 😊
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-group">
+                            <input
+                                type="text"
+                                id="question-input"
+                                class="form-input"
+                                placeholder="예: 수학 공부를 어떻게 하면 좋을까요?"
+                                style="flex: 1;"
+                            >
+                            <button id="ask-btn" class="btn btn-primary">
+                                물어보기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 동기부여 -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">동기부여</h2>
+                </div>
+                <div class="card-body">
+                    <div class="motivation-card" id="motivation-card">
+                        <div class="motivation-text">
+                            힘이 필요하신가요? 동기부여 메시지를 받아보세요!
+                        </div>
+                        <button id="motivation-btn" class="btn btn-secondary">
+                            동기부여 받기
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 오늘의 학습 팁 -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header">
+                <h2 class="card-title">오늘의 학습 팁 💡</h2>
+            </div>
+            <div class="card-body">
+                <div class="tip-card" id="daily-tip">
+                    <div class="tip-icon">💡</div>
+                    <div id="tip-text">
+                        로딩 중...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 학습 전략 제안 -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header">
+                <h2 class="card-title">학습 전략 제안</h2>
+            </div>
+            <div class="card-body">
+                <div style="margin-bottom: 1rem;">
+                    <select id="strategy-subject" class="form-select" style="width: 200px; display: inline-block; margin-right: 1rem;">
+                        <option value="">과목 선택</option>
+                    </select>
+                    <button id="strategy-btn" class="btn btn-primary">
+                        전략 받기
+                    </button>
+                </div>
+                <div id="strategy-result" class="hidden">
+                    <h4 style="margin-bottom: 1rem;">추천 학습 방법</h4>
+                    <ul class="strategy-list" id="recommendations"></ul>
+
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">이번 주 계획</h4>
+                    <div id="weekly-plan" style="padding: 1rem; background: var(--gray-50); border-radius: var(--radius-md);"></div>
+
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">학습 자료</h4>
+                    <div id="resources" style="padding: 1rem; background: var(--gray-50); border-radius: var(--radius-md);"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 진도 분석 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">진도 분석 및 피드백</h2>
+                <button id="analyze-btn" class="btn btn-primary btn-small">
+                    분석하기
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="analysis-result" class="hidden">
+                    <div class="analysis-section">
+                        <h4>📊 종합 평가</h4>
+                        <p id="analysis-summary" style="padding: 1rem; background: var(--gray-50); border-radius: var(--radius-md);"></p>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h4>💪 잘하고 있는 점</h4>
+                        <ul class="analysis-list" id="analysis-strengths"></ul>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h4>🎯 개선이 필요한 점</h4>
+                        <ul class="analysis-list" id="analysis-improvements"></ul>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h4>🚀 다음 단계</h4>
+                        <ul class="analysis-list" id="analysis-next-steps"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 돌아가기 버튼 -->
+        <div style="margin-top: 2rem; text-align: center;">
+            <a href="dashboard.html" class="btn btn-secondary">
+                대시보드로 돌아가기
+            </a>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading loading-large"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/pages/ai-coach.js"></script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StudyBuddy AI 업적 시스템">
+    <title>업적 - StudyBuddy AI</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-inverse);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+        }
+
+        .level-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .level-display {
+            font-size: var(--font-4xl);
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+
+        .experience-bar-container {
+            background: rgba(255, 255, 255, 0.2);
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .experience-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .experience-text {
+            margin-top: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: var(--font-2xl);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: var(--font-sm);
+            opacity: 0.9;
+        }
+
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .badge-card {
+            background: var(--bg-primary);
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .badge-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .badge-card.locked {
+            opacity: 0.5;
+            filter: grayscale(100%);
+        }
+
+        .badge-card.unlocked {
+            border-color: #ffd700;
+            background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+        }
+
+        .badge-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-name {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .badge-description {
+            font-size: var(--font-sm);
+            color: var(--text-secondary);
+        }
+
+        .badge-date {
+            font-size: var(--font-xs);
+            color: #ffd700;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--gray-100);
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            background: var(--gray-200);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .progress-circle {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .badge-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+
+            .badge-icon {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="dashboard.html">📚 StudyBuddy AI</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" data-icon="🏠">홈</a></li>
+                <li><a href="study-record.html" data-icon="✏️">기록</a></li>
+                <li><a href="ai-coach.html" data-icon="🤖">AI</a></li>
+                <li><a href="community.html" data-icon="👥">커뮤니티</a></li>
+                <li><a href="achievements.html" class="active" data-icon="🏆">업적</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+        <!-- 레벨 섹션 -->
+        <div class="level-section">
+            <h2>현재 레벨</h2>
+            <div class="level-display" id="current-level">Lv. 1</div>
+
+            <!-- 경험치 바 -->
+            <div class="experience-bar-container">
+                <div class="experience-bar-fill" id="exp-bar" style="width: 0%">
+                    <span id="exp-percentage">0%</span>
+                </div>
+            </div>
+            <div class="experience-text" id="exp-text">0 / 100 XP</div>
+
+            <!-- 통계 -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="total-exp">0</div>
+                    <div class="stat-label">총 경험치</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="current-streak">0🔥</div>
+                    <div class="stat-label">연속 학습</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="total-badges">0</div>
+                    <div class="stat-label">획득 배지</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="total-hours">0h</div>
+                    <div class="stat-label">총 학습 시간</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 배지 섹션 -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">배지 컬렉션 🏅</h2>
+                <div id="badge-count" style="color: var(--text-secondary);">0 / 0 획득</div>
+            </div>
+            <div class="card-body">
+                <!-- 필터 -->
+                <div class="filter-tabs">
+                    <button class="filter-btn active" data-filter="all">전체</button>
+                    <button class="filter-btn" data-filter="unlocked">획득</button>
+                    <button class="filter-btn" data-filter="locked">미획득</button>
+                </div>
+
+                <!-- 배지 그리드 -->
+                <div class="badge-grid" id="badge-grid">
+                    <!-- JavaScript로 동적 생성 -->
+                </div>
+
+                <div id="no-badges" class="empty-state hidden">
+                    <p>아직 획득한 배지가 없습니다.</p>
+                    <p>학습을 시작하여 첫 배지를 획득하세요!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 돌아가기 버튼 -->
+        <div style="margin-top: 2rem; text-align: center;">
+            <a href="dashboard.html" class="btn btn-secondary">
+                대시보드로 돌아가기
+            </a>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading loading-large"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/pages/achievements.js"></script>
+</body>
+</html>
