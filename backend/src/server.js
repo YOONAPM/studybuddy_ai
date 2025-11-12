@@ -79,8 +79,9 @@ const startServer = async () => {
   }
 };
 
-// 테스트 환경이 아닐 때만 서버 자동 시작
-if (process.env.NODE_ENV !== 'test') {
+// 테스트 환경이 아니고, 직접 실행될 때만 서버 자동 시작
+// Vercel Serverless 환경에서는 app.listen()을 호출하지 않음
+if (process.env.NODE_ENV !== 'test' && require.main === module) {
   startServer();
 }
 
