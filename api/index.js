@@ -42,31 +42,69 @@ app.get('/', (req, res) => {
 app.get('/health', (req, res) => {
   res.json({
     status: 'OK',
+    timestamp: new Date().toISOString(),
+    env: {
+      nodeEnv: process.env.NODE_ENV,
+      hasMongoDB: !!process.env.MONGODB_URI,
+      hasJWT: !!process.env.JWT_SECRET
+    }
+  });
+});
+
+app.get('/api/v1/test', (req, res) => {
+  res.json({
+    message: 'API v1 is working',
     timestamp: new Date().toISOString()
   });
 });
 
-// API 라우트
-app.use('/api/v1/auth', require('../backend/src/routes/auth'));
-app.use('/api/v1/study-plans', require('../backend/src/routes/studyPlan'));
-app.use('/api/v1/study-records', require('../backend/src/routes/studyRecord'));
-app.use('/api/v1/ai-coaching', require('../backend/src/routes/aiCoaching'));
-app.use('/api/v1/life-records', require('../backend/src/routes/lifeRecord'));
-app.use('/api/v1/focus-sessions', require('../backend/src/routes/focus'));
-app.use('/api/v1/community', require('../backend/src/routes/community'));
-app.use('/api/v1/achievements', require('../backend/src/routes/achievements'));
+// API 라우트 로드
+try {
+  app.use('/api/v1/auth', require('../backend/src/routes/auth'));
+  app.use('/api/v1/study-plans', require('../backend/src/routes/studyPlan'));
+  app.use('/api/v1/study-records', require('../backend/src/routes/studyRecord'));
+  app.use('/api/v1/ai-coaching', require('../backend/src/routes/aiCoaching'));
+  app.use('/api/v1/life-records', require('../backend/src/routes/lifeRecord'));
+  app.use('/api/v1/focus-sessions', require('../backend/src/routes/focus'));
+  app.use('/api/v1/community', require('../backend/src/routes/community'));
+  app.use('/api/v1/achievements', require('../backend/src/routes/achievements'));
+  console.log('All routes loaded successfully');
+} catch (error) {
+  console.error('Error loading routes:', error);
+}
+
+// 404 핸들러
+app.use((req, res, next) => {
+  res.status(404).json({
+    success: false,
+    message: 'Route not found',
+    path: req.path
+  });
+});
 
 // 에러 핸들링
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  console.error('Error occurred:', err);
+
+  // 항상 JSON 응답 보장
   res.status(err.status || 500).json({
+    success: false,
     message: err.message || 'Internal Server Error',
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+    error: process.env.NODE_ENV === 'development' ? err.stack : undefined
   });
 });
 
 // Vercel Serverless Handler
 module.exports = async (req, res) => {
-  await connectToDatabase();
-  return app(req, res);
+  try {
+    await connectToDatabase();
+    return app(req, res);
+  } catch (error) {
+    console.error('Serverless handler error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server initialization error',
+      error: error.message
+    });
+  }
 };
