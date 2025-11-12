@@ -3,7 +3,7 @@ const CONFIG = {
   // API Base URL
   API_URL: window.location.hostname === 'localhost'
     ? 'http://localhost:5000/api/v1'
-    : 'https://your-production-api.com/api/v1',
+    : `${window.location.origin}/api/v1`,
 
   // LocalStorage 키
   STORAGE_KEYS: {
