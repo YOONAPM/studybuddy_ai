@@ -9,15 +9,20 @@ const PORT = process.env.PORT || 5000;
 // 미들웨어 설정
 app.use(cors({
   origin: (origin, callback) => {
-    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000', 'http://localhost:8000'];
+    // 기본값: localhost 포트들과 와일드카드 지원
+    const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['*'];
+
     // Allow requests with no origin (like mobile apps or Postman)
     if (!origin) return callback(null, true);
+
     // Allow all origins if * is set
     if (allowedOrigins.includes('*')) return callback(null, true);
-    // Check if origin is in allowed list
+
+    // Check if origin is in allowed list (flexible matching)
     if (allowedOrigins.some(allowed => origin.includes(allowed.trim()))) {
       return callback(null, true);
     }
+
     callback(new Error('Not allowed by CORS'));
   },
   credentials: true

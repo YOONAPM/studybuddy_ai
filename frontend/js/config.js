@@ -1,9 +1,8 @@
 // API 설정
 const CONFIG = {
   // API Base URL
-  API_URL: window.location.hostname === 'localhost'
-    ? 'http://localhost:5000/api/v1'
-    : 'https://yoonajung-studybuddy-ai-backend.onrender.com/api/v1',
+  // 로컬 테스트 시에도 Render 백엔드 사용 (로컬 MongoDB 불필요)
+  API_URL: 'https://yoonajung-studybuddy-ai-backend.onrender.com/api/v1',
 
   // LocalStorage 키
   STORAGE_KEYS: {
